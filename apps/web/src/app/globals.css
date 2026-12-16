@@ -6381,7 +6381,12 @@ footer[id] {
 .dashPageHead { margin: 0 0 20px; }
 .dashPageHead h1 { margin: 0; font-size: clamp(26px, 3vw, 34px); font-weight: 850; letter-spacing: -0.04em; color: var(--ink); line-height: 1.1; }
 .dashPageHead p { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
-.dash[data-theme="dark"] .dashTopbar { background: rgba(15, 23, 38, 0.94); border-bottom-color: #22304a; }
+/* Topbar follows the sidebar colour for a continuous surface */
+.dash .dashTopbar { background: #ffffff; backdrop-filter: none; border-bottom: 1px solid #e2e8f0; }
+.dash[data-theme="dark"] .dashTopbar { background: #0b1324; backdrop-filter: none; border-bottom-color: #22304a; }
+/* Sidebar scrolls without showing a scrollbar */
+.dashNav { padding-right: 0; scrollbar-width: none; -ms-overflow-style: none; }
+.dashNav::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .dash[data-theme="dark"] .dashPageHead h1 { color: #f3f6fb; }
 .dash[data-theme="dark"] .dashPageHead p { color: #aab6ca; }
 /* Discover / review rows */
