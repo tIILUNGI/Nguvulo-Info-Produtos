@@ -4,6 +4,10 @@ export type AuthUser = {
   email: string;
   status: string;
   accountMode?: "GENERAL" | "BUYER" | "SELLER";
+  avatarUrl?: string | null;
+  bio?: string | null;
+  phone?: string | null;
+  city?: string | null;
   roles: string[];
   createdAt: string;
   lastLoginAt: string | null;
@@ -214,10 +218,19 @@ export function getMe() {
   }>("/auth/me");
 }
 
-export function updateProfile(name: string) {
+export type UpdateProfileInput = {
+  name: string;
+  accountMode?: "GENERAL" | "BUYER" | "SELLER";
+  avatarUrl?: string | null;
+  bio?: string | null;
+  phone?: string | null;
+  city?: string | null;
+};
+
+export function updateProfile(input: UpdateProfileInput) {
   return authenticatedRequest<{ user: AuthUser }>("/auth/me", {
     method: "PATCH",
-    body: { name },
+    body: input,
   });
 }
 

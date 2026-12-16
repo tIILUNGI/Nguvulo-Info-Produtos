@@ -244,7 +244,7 @@ export function AccountView() {
 
     setSavingProfile(true);
     try {
-      const result = await updateProfile(trimmedName);
+      const result = await updateProfile({ name: trimmedName });
       if (!result.ok) {
         if (result.status === 401) {
           router.replace("/login");

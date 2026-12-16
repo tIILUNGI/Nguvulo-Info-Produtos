@@ -6490,3 +6490,16 @@ footer[id] {
 .dash[data-theme="dark"] .dashMarketStat strong { color: #f3f6fb; }
 .dash[data-theme="dark"] .dashMarketStat span { color: #aab6ca; }
 @media (max-width: 700px) { .dashMarketStats { grid-template-columns: 1fr; } }
+
+/* Profile settings */
+.profileAvatarRow { display: flex; align-items: center; gap: 16px; padding: 4px 0 6px; }
+.profileAvatar { position: relative; width: 72px; height: 72px; border-radius: 20px; overflow: hidden; background: var(--orange-soft); color: var(--orange-strong); display: grid; place-items: center; flex: 0 0 auto; font-size: 22px; font-weight: 800; }
+.profileAvatarMeta { min-width: 0; }
+.profileAvatarMeta strong { display: block; font-size: 16px; color: var(--ink); }
+.profileAvatarMeta p { margin: 4px 0 10px; font-size: 13px; color: var(--muted); word-break: break-word; }
+.profileAvatarActions { display: flex; gap: 8px; flex-wrap: wrap; }
+.dashFormRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.dash[data-theme="dark"] .profileAvatar { background: rgba(249,115,22,0.16); color: #ffb27a; }
+.dash[data-theme="dark"] .profileAvatarMeta strong { color: #f3f6fb; }
+.dash[data-theme="dark"] .profileAvatarMeta p { color: #aab6ca; }
+@media (max-width: 700px) { .dashFormRow { grid-template-columns: 1fr; } .profileAvatarRow { align-items: flex-start; } }

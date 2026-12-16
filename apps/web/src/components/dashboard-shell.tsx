@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -243,7 +244,9 @@ export function DashboardShell({
         </div>
 
         <div className="dashAccountBadge">
-          <span className="dashAvatar" aria-hidden="true"><User /></span>
+          <span className="dashAvatar" aria-hidden="true" style={user?.avatarUrl ? { overflow: "hidden", position: "relative" } : undefined}>
+            {user?.avatarUrl ? <Image src={user.avatarUrl} alt="" fill sizes="40px" style={{ objectFit: "cover" }} /> : <User />}
+          </span>
           <div className="dashAccountMeta">
             <strong>{user?.name || "Conta"}</strong>
             <span>{user?.email}</span>

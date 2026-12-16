@@ -83,6 +83,10 @@ model User {
   email             String               @unique
   passwordHash      String
   displayName       String
+  avatarUrl         String?
+  bio               String?
+  phone             String?
+  city              String?
   status            UserStatus           @default(PENDING)
   accountMode       AccountMode          @default(GENERAL)
   emailVerifiedAt   DateTime?

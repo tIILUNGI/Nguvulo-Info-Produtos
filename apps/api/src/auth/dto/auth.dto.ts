@@ -116,4 +116,32 @@ export class UpdateProfileDto {
   @IsOptional()
   @IsEnum(AccountMode, { message: 'Seleciona um tipo de conta válido.' })
   accountMode?: AccountMode;
+
+  @ApiPropertyOptional({ example: 'https://...' })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(500)
+  avatarUrl?: string;
+
+  @ApiPropertyOptional({ example: 'Criadora de conteúdos digitais.' })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(280)
+  bio?: string;
+
+  @ApiPropertyOptional({ example: '+244 9xx xxx xxx' })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(40)
+  phone?: string;
+
+  @ApiPropertyOptional({ example: 'Luanda' })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(80)
+  city?: string;
 }

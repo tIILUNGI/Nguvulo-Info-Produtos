@@ -54,11 +54,34 @@ export type PublicUser = {
   email: string;
   status: UserStatus;
   accountMode: string;
+  avatarUrl: string | null;
+  bio: string | null;
+  phone: string | null;
+  city: string | null;
   roles: string[];
   createdAt: Date;
   lastLoginAt: Date | null;
   passwordChangedAt: Date | null;
 };
+
+function toPublicUser(user: UserWithRoles): PublicUser {
+  const u = user as UserWithRoles & { accountMode?: string; avatarUrl?: string | null; bio?: string | null; phone?: string | null; city?: string | null };
+  return {
+    id: user.id,
+    name: user.displayName,
+    email: user.email,
+    status: user.status,
+    accountMode: u.accountMode ?? 'GENERAL',
+    avatarUrl: u.avatarUrl ?? null,
+    bio: u.bio ?? null,
+    phone: u.phone ?? null,
+    city: u.city ?? null,
+    roles: user.roles.map((item) => item.role.name),
+    createdAt: user.createdAt,
+    lastLoginAt: user.lastLoginAt,
+    passwordChangedAt: user.passwordChangedAt,
+  };
+}
 
 export type SessionTokens = {
   accessToken: string;
@@ -76,20 +99,6 @@ export type ForgotPasswordResult = {
   message: string;
   resetUrl?: string;
 };
-
-function toPublicUser(user: UserWithRoles): PublicUser {
-  return {
-    id: user.id,
-    name: user.displayName,
-    email: user.email,
-    status: user.status,
-    accountMode: (user as UserWithRoles & { accountMode?: string }).accountMode ?? 'GENERAL',
-    roles: user.roles.map((item) => item.role.name),
-    createdAt: user.createdAt,
-    lastLoginAt: user.lastLoginAt,
-    passwordChangedAt: user.passwordChangedAt,
-  };
-}
 
 function isUniqueConstraintError(error: unknown): boolean {
   return (
@@ -306,12 +315,17 @@ export class AuthService {
     userId: string,
     dto: UpdateProfileDto,
   ): Promise<{ user: PublicUser }> {
+    const data: any = {
+      displayName: dto.name,
+      ...(dto.accountMode ? { accountMode: dto.accountMode } : {}),
+    };
+    if (dto.avatarUrl !== undefined) data.avatarUrl = dto.avatarUrl || null;
+    if (dto.bio !== undefined) data.bio = dto.bio || null;
+    if (dto.phone !== undefined) data.phone = dto.phone || null;
+    if (dto.city !== undefined) data.city = dto.city || null;
     const user = await this.prisma.user.update({
       where: { id: userId },
-      data: {
-        displayName: dto.name,
-        ...(dto.accountMode ? { accountMode: dto.accountMode } : {}),
-      },
+      data,
       include: USER_INCLUDE,
     });
     return { user: toPublicUser(user) };
