@@ -79,10 +79,10 @@ export function DashboardSettings() {
   }
 
   return (
-    <DashboardShell title="Defini��es" subtitle="Perfil, seguran�a e sess�es da conta.">
+    <DashboardShell title="Definições" subtitle="Perfil, segurança e sessões da conta.">
       <div className="dashGrid">
         <section className="dashCard">
-          <div className="dashCardHead"><div><h2>Perfil</h2><p>Informa��es da tua conta e do teu perfil p�blico.</p></div></div>
+          <div className="dashCardHead"><div><h2>Perfil</h2><p>Informações da tua conta e do teu perfil público.</p></div></div>
           <form className="dashForm" onSubmit={onProfile}>
             <div className="profileAvatarRow">
               <div className="profileAvatar" aria-hidden="true">
@@ -140,7 +140,7 @@ export function DashboardSettings() {
         </section>
 
         <section className="dashCard">
-          <div className="dashCardHead"><div><h2>Seguran�a</h2><p>Altera a tua palavra-passe.</p></div></div>
+          <div className="dashCardHead"><div><h2>Segurança</h2><p>Altera a tua palavra-passe.</p></div></div>
           <form className="dashForm" onSubmit={onPassword}>
             <div className="field">
               <label htmlFor="s-current">Palavra-passe atual</label>
@@ -158,14 +158,14 @@ export function DashboardSettings() {
       </div>
 
       <section className="dashCard" style={{ marginTop: 18 }}>
-        <div className="dashCardHead"><div><h2>Sess�es ativas</h2><p>Controla os dispositivos com acesso � tua conta.</p></div></div>
-        {sessions.length === 0 ? <p className="accountEmptyText">Sem sess�es ativas.</p> : (
+        <div className="dashCardHead"><div><h2>Sessões ativas</h2><p>Controla os dispositivos com acesso à tua conta.</p></div></div>
+        {sessions.length === 0 ? <p className="accountEmptyText">Sem sessões ativas.</p> : (
           <ul className="sessionList">
             {sessions.map((s) => (
               <li key={s.id} className="sessionRow">
                 <div className="sessionMain">
-                  <strong>{s.current ? "Esta sess�o" : "Sess�o"}</strong>
-                  <span>{s.ipAddress || "IP indispon�vel"} � {new Date(s.createdAt).toLocaleString("pt-AO")}</span>
+                  <strong>{s.current ? "Esta sessão" : "Sessão"}</strong>
+                  <span>{s.ipAddress || "IP indisponível"} · {new Date(s.createdAt).toLocaleString("pt-AO")}</span>
                 </div>
                 {!s.current ? <button type="button" className="btn btnOutline btnSmall" onClick={() => onRevoke(s.id)}>Terminar</button> : <span className="orderStatus orderStatus-paid">Atual</span>}
               </li>
