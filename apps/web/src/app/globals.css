@@ -5954,7 +5954,7 @@ footer[id] {
 .dashStatLabel { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .04em; }
 .dashStatValue { display: block; font-size: 28px; font-weight: 850; letter-spacing: -0.03em; color: var(--ink); line-height: 1.1; }
 .dashStatHint { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); }
-.dashGrid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 18px; align-items: start; }
+.dashGrid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 18px; align-items: stretch; }
 .dashCard { padding: 22px; border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: var(--shadow-sm); }
 .dashCardHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .dashCardHead h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
@@ -6424,7 +6424,7 @@ footer[id] {
 .dashTopProduct small { font-size: 12px; color: var(--muted); line-height: 1.4; }
 .dashTopProductSales { margin-top: auto; padding-top: 10px; font-size: 12px; color: var(--muted); }
 .dashTopProductSales strong { display: inline; font-size: 13px; color: var(--ink); }
-.dashInsightGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; align-items: start; }
+.dashInsightGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; align-items: stretch; }
 .dashInsightBadge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-soft); color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .dashInsightBadge svg { width: 15px; height: 15px; color: var(--orange-strong); }
 .dashSellerRank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
