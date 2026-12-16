@@ -60,6 +60,7 @@ export function DashboardOverview() {
   const topSellers = insights?.topSellers ?? [];
   const suggestions = insights?.suggestions ?? [];
   const topSellerUnits = topSellers[0]?.unitsSold || 1;
+  const totalRevenueMinor = topSellers.reduce((sum, seller) => sum + (seller.revenueMinor || 0), 0);
 
   return (
     <DashboardShell title={`Olá, ${user?.name?.split(" ")[0] || "bem-vindo"}`} subtitle="Gere o teu negócio com dados reais e em tempo real.">
@@ -126,22 +127,30 @@ export function DashboardOverview() {
           {topSellers.length === 0 ? (
             <div className="dashEmpty"><Store /><p>Sem vendedores com vendas pagas.</p><span className="dashMuted">O ranking aparece assim que houver vendas.</span></div>
           ) : (
-            <ol className="dashSellerRank">
-              {topSellers.map((seller) => (
-                <li key={seller.seller} className="dashSellerRow">
-                  <span className={`dashSellerPos${seller.rank <= 3 ? " isTop" : ""}`}>{seller.rank}</span>
-                  <div className="dashSellerInfo">
-                    <div className="dashSellerLine">
-                      <strong>{seller.seller}</strong>
-                      <span>{seller.unitsSold} {seller.unitsSold === 1 ? "unidade" : "unidades"} · {seller.ordersCount} {seller.ordersCount === 1 ? "venda" : "vendas"}</span>
+            <>
+              <ol className="dashSellerRank">
+                {topSellers.map((seller) => (
+                  <li key={seller.seller} className="dashSellerRow">
+                    <span className={`dashSellerPos${seller.rank <= 3 ? " isTop" : ""}`}>{seller.rank}</span>
+                    <div className="dashSellerInfo">
+                      <div className="dashSellerLine">
+                        <strong>{seller.seller}</strong>
+                        <span>{seller.unitsSold} {seller.unitsSold === 1 ? "unidade" : "unidades"} · {seller.ordersCount} {seller.ordersCount === 1 ? "venda" : "vendas"}</span>
+                      </div>
+                      <span className="dashSellerBar">
+                        <span style={{ width: `${Math.max(8, Math.round((seller.unitsSold / topSellerUnits) * 100))}%` }} />
+                      </span>
                     </div>
-                    <span className="dashSellerBar">
-                      <span style={{ width: `${Math.max(8, Math.round((seller.unitsSold / topSellerUnits) * 100))}%` }} />
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ol>
+                  </li>
+                ))}
+              </ol>
+              <div className="dashMarketStats">
+                <div className="dashMarketStat"><strong>{insights?.stats.unitsSold ?? 0}</strong><span>unidades vendidas</span></div>
+                <div className="dashMarketStat"><strong>{formatKzMinor(totalRevenueMinor)}</strong><span>receita registada</span></div>
+                <div className="dashMarketStat"><strong>{insights?.stats.activeSellers ?? 0}</strong><span>vendedores activos</span></div>
+                <div className="dashMarketStat"><strong>{insights?.stats.paidOrdersCount ?? 0}</strong><span>encomendas pagas</span></div>
+              </div>
+            </>
           )}
         </section>
 

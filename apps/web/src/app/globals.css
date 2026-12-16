@@ -5954,7 +5954,7 @@ footer[id] {
 .dashStatLabel { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .04em; }
 .dashStatValue { display: block; font-size: 28px; font-weight: 850; letter-spacing: -0.03em; color: var(--ink); line-height: 1.1; }
 .dashStatHint { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); }
-.dashGrid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 18px; align-items: stretch; }
+.dashGrid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 18px; align-items: start; }
 .dashCard { padding: 22px; border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: var(--shadow-sm); }
 .dashCardHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .dashCardHead h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
@@ -5964,13 +5964,13 @@ footer[id] {
 .dashEmpty { padding: 28px 20px; border: 1px dashed var(--line-strong); border-radius: 18px; background: var(--surface-soft); text-align: center; color: var(--muted); }
 .dashEmpty svg { width: 28px; height: 28px; margin: 0 auto 10px; display: block; color: #8a94a5; }
 .dashEmpty p { margin: 0 0 14px; font-size: 14px; }
-.dashQuickActions { display: flex; flex-direction: column; gap: 10px; }
-.dashQuickAction { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-soft); text-decoration: none; transition: border-color .18s ease, transform .18s ease, background .18s ease; }
+.dashQuickActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dashQuickAction { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-soft); text-decoration: none; transition: border-color .18s ease, transform .18s ease, background .18s ease; min-width: 0; }
 .dashQuickAction:hover { border-color: #d7d1c7; background: #fff; transform: translateY(-1px); }
-.dashQuickIcon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--orange-soft); color: var(--orange-strong); flex: 0 0 auto; }
+.dashQuickIcon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--orange-soft); color: var(--orange-strong); flex: 0 0 auto; }
 .dashQuickIcon svg { width: 20px; height: 20px; }
-.dashQuickAction strong { display: block; font-size: 14px; color: var(--ink); }
-.dashQuickAction small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.dashQuickAction strong { display: block; font-size: 14px; color: var(--ink); line-height: 1.3; }
+.dashQuickAction small { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); line-height: 1.4; }
 .dashTableWrap { overflow-x: auto; }
 .dashTable { width: 100%; border-collapse: collapse; font-size: 13px; }
 .dashTable th { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
@@ -6424,7 +6424,7 @@ footer[id] {
 .dashTopProduct small { font-size: 12px; color: var(--muted); line-height: 1.4; }
 .dashTopProductSales { margin-top: auto; padding-top: 10px; font-size: 12px; color: var(--muted); }
 .dashTopProductSales strong { display: inline; font-size: 13px; color: var(--ink); }
-.dashInsightGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; align-items: stretch; }
+.dashInsightGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; align-items: start; }
 .dashInsightBadge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-soft); color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .dashInsightBadge svg { width: 15px; height: 15px; color: var(--orange-strong); }
 .dashSellerRank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
@@ -6471,6 +6471,7 @@ footer[id] {
 @media (max-width: 900px) { .dashInsightGrid { grid-template-columns: 1fr; } }
 @media (max-width: 700px) {
   .dashTopProducts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .dashQuickActions { grid-template-columns: 1fr; }
   .dashTopProduct { padding: 10px; }
   .dashSellerLine { flex-direction: column; align-items: flex-start; gap: 2px; }
   .dashSellerLine span { white-space: normal; }
@@ -6478,3 +6479,14 @@ footer[id] {
   .dashSuggestion .btn { margin-left: 0; }
 }
 @media (max-width: 420px) { .dashTopProducts { grid-template-columns: 1fr; } }
+
+/* Market stats inside ranking card */
+.dashMarketStats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.dashMarketStat { padding: 12px; border-radius: 14px; background: var(--surface-soft); min-width: 0; }
+.dashMarketStat strong { display: block; font-size: 20px; line-height: 1.1; color: var(--ink); letter-spacing: -0.02em; }
+.dashMarketStat span { display: block; margin-top: 5px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.dash[data-theme="dark"] .dashMarketStats { border-top-color: #22304a; }
+.dash[data-theme="dark"] .dashMarketStat { background: #121c2f; }
+.dash[data-theme="dark"] .dashMarketStat strong { color: #f3f6fb; }
+.dash[data-theme="dark"] .dashMarketStat span { color: #aab6ca; }
+@media (max-width: 700px) { .dashMarketStats { grid-template-columns: 1fr; } }
