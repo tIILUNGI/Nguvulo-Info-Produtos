@@ -1,0 +1,13 @@
+{
+  "name": "digital-commerce-ecosystem",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.0.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter web --filter api dev",
+    "build": "pnpm --recursive --filter web --filter api build",
+    "lint": "pnpm --recursive --filter web --filter api lint",
+    "test": "pnpm --recursive --filter web --filter api test",
+    "format": "pnpm --recursive --filter web --filter api format"
+  }
+}

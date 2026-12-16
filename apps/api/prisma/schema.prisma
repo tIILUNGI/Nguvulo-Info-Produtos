@@ -1,0 +1,268 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleName {
+  GUEST
+  CONSUMER
+  CREATOR
+  ORGANIZATION_OWNER
+  ORGANIZATION_MANAGER
+  FINANCE_MANAGER
+  INSTRUCTOR
+  EVENT_STAFF
+  MODERATOR
+  SUPPORT
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum ProductType {
+  EBOOK
+  DIGITAL_DOWNLOAD
+  COURSE
+  PHYSICAL_BOOK
+  EVENT
+  SERVICE
+  MEMBERSHIP
+}
+
+enum ProductStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  REJECTED
+  ARCHIVED
+  SUSPENDED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  MULTICAIXA_EXPRESS
+  BANK_TRANSFER
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum DeliveryType {
+  DIGITAL
+  PHYSICAL_DELIVERY
+}
+
+enum AccountMode {
+  GENERAL
+  BUYER
+  SELLER
+}
+
+model User {
+  id                String               @id @default(uuid()) @db.Uuid
+  email             String               @unique
+  passwordHash      String
+  displayName       String
+  status            UserStatus           @default(PENDING)
+  accountMode       AccountMode          @default(GENERAL)
+  emailVerifiedAt   DateTime?
+  lastLoginAt       DateTime?
+  passwordChangedAt DateTime?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  roles             UserRole[]
+  products          Product[]
+  sessions          Session[]
+  passwordResets    PasswordResetToken[]
+  orders            Order[]
+  affiliateProfile  AffiliateProfile?
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model AffiliateProfile {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @unique @db.Uuid
+  code        String   @unique
+  isActive    Boolean  @default(true)
+  totalClicks Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Role {
+  id        String     @id @default(uuid()) @db.Uuid
+  name      RoleName   @unique
+  users     UserRole[]
+  createdAt DateTime   @default(now())
+}
+
+model UserRole {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  roleId    String   @db.Uuid
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@index([roleId])
+}
+
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Category {
+  id        String     @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String     @unique
+  parentId  String?    @db.Uuid
+  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children  Category[] @relation("CategoryTree")
+  products  Product[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([parentId])
+}
+
+model Product {
+  id               String        @id @default(uuid()) @db.Uuid
+  creatorId        String        @db.Uuid
+  categoryId       String        @db.Uuid
+  title            String
+  slug             String        @unique
+  shortDescription String?
+  description      String
+  type             ProductType
+  status           ProductStatus @default(DRAFT)
+  currency         String        @default("AOA")
+  priceMinor       Int
+  metadata         Json          @default("{}")
+  publishedAt      DateTime?
+  deletedAt        DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  creator          User          @relation(fields: [creatorId], references: [id])
+  category         Category      @relation(fields: [categoryId], references: [id])
+  orderItems       OrderItem[]
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+  @@index([creatorId])
+  @@index([type])
+}
+
+model Order {
+  id               String        @id @default(uuid()) @db.Uuid
+  orderNumber      String        @unique
+  userId           String        @db.Uuid
+  status           OrderStatus   @default(PENDING_PAYMENT)
+  paymentMethod    PaymentMethod
+  deliveryType     DeliveryType  @default(DIGITAL)
+  currency         String        @default("AOA")
+  subtotalMinor    Int
+  totalMinor       Int
+  customerName     String
+  customerEmail    String
+  customerPhone    String?
+  deliveryName     String?
+  deliveryPhone    String?
+  deliveryProvince String?
+  deliveryCity     String?
+  deliveryAddress1 String?
+  deliveryAddress2 String?
+  notes            String?
+  placedAt         DateTime      @default(now())
+  paidAt           DateTime?
+  cancelledAt      DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items            OrderItem[]
+  payment          Payment?
+
+  @@index([userId, placedAt])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id             String      @id @default(uuid()) @db.Uuid
+  orderId        String      @db.Uuid
+  productId      String      @db.Uuid
+  productSlug    String
+  title          String
+  productType    ProductType
+  typeLabel      String
+  unitPriceMinor Int
+  quantity       Int
+  lineTotalMinor Int
+  createdAt      DateTime    @default(now())
+  order          Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product        Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, productId])
+  @@index([productId])
+}
+
+model Payment {
+  id          String        @id @default(uuid()) @db.Uuid
+  orderId     String        @unique @db.Uuid
+  provider    String
+  method      PaymentMethod
+  status      PaymentStatus @default(PENDING)
+  amountMinor Int
+  currency    String        @default("AOA")
+  reference   String?
+  paidAt      DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  order       Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
