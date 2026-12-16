@@ -151,6 +151,52 @@ export function getDashboardSummary() {
   return authenticatedRequest<{ summary: DashboardSummary }>("/seller/summary");
 }
 
+export type MarketTopProduct = {
+  productId: string;
+  slug: string;
+  title: string;
+  type: string;
+  typeLabel: string;
+  image: string;
+  seller: string;
+  priceMinor: number;
+  unitsSold: number;
+  ordersCount: number;
+  revenueMinor: number;
+  rank: number;
+};
+
+export type MarketTopSeller = {
+  seller: string;
+  unitsSold: number;
+  ordersCount: number;
+  revenueMinor: number;
+  rank: number;
+};
+
+export type MarketSuggestion = {
+  categorySlug: string;
+  categoryName: string;
+  type: string;
+  typeLabel: string;
+  title: string;
+  reason: string;
+  demandUnits: number;
+  supplyCount: number;
+  suggestedPriceMinor: number;
+};
+
+export type MarketInsights = {
+  topProducts: MarketTopProduct[];
+  topSellers: MarketTopSeller[];
+  suggestions: MarketSuggestion[];
+  stats: { paidOrdersCount: number; unitsSold: number; activeSellers: number };
+};
+
+export function getMarketInsights() {
+  return authenticatedRequest<{ insights: MarketInsights }>("/seller/insights");
+}
+
 export function listMyProducts(filter?: "active" | "archived" | "trash") {
   const q = filter ? '?filter=' + encodeURIComponent(filter) : '';
   return authenticatedRequest<{ products: SellerProduct[] }>('/seller/products' + q);

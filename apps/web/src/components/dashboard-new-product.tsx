@@ -32,6 +32,7 @@ export function DashboardNewProduct() {
   const [description, setDescription] = useState("");
   const [type, setType] = useState<ProductType>("COURSE");
   const [categorySlug, setCategorySlug] = useState("");
+  const [requestedCategory, setRequestedCategory] = useState<string | null>(null);
   const [priceKz, setPriceKz] = useState("");
   const [image, setImage] = useState("");
   const [digitalFileUrl, setDigitalFileUrl] = useState("");
@@ -51,10 +52,23 @@ export function DashboardNewProduct() {
   const selectedCategory = categories.find((c) => c.slug === categorySlug);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedType = params.get("type") as ProductType | null;
+    if (requestedType && TYPE_ORDER.includes(requestedType)) setType(requestedType);
+    const requestedCategory = params.get("category");
+    if (requestedCategory) setRequestedCategory(requestedCategory);
+  }, []);
+
+  useEffect(() => {
     listCategories().then((res) => {
-      if (res.ok) { setCategories(res.data.categories); if (res.data.categories[0]) setCategorySlug(res.data.categories[0].slug); }
+      if (res.ok) { setCategories(res.data.categories); if (res.data.categories[0]) setCategorySlug((current) => current || res.data.categories[0].slug); }
     });
   }, []);
+
+  useEffect(() => {
+    if (!requestedCategory || categories.length === 0) return;
+    if (categories.some((c) => c.slug === requestedCategory)) setCategorySlug(requestedCategory);
+  }, [requestedCategory, categories]);
 
   useEffect(() => { if (!delivery.trim()) setDelivery(cfg.deliveryPlaceholder); }, [type]); // eslint-disable-line
 

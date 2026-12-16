@@ -45,6 +45,39 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   BANK_TRANSFER: 'Transferência bancária',
 };
 
+const PRODUCT_TYPE_TITLES: Record<ProductType, string> = {
+  COURSE: 'Novo curso',
+  EBOOK: 'Novo e-book',
+  PHYSICAL_BOOK: 'Novo livro físico',
+  EVENT: 'Novo evento',
+  SERVICE: 'Novo serviço',
+  DIGITAL_DOWNLOAD: 'Novo download digital',
+  MEMBERSHIP: 'Nova subscrição',
+};
+
+const PRODUCT_TYPE_LABELS: Record<ProductType, string> = {
+  COURSE: 'Curso',
+  EBOOK: 'E-book',
+  PHYSICAL_BOOK: 'Livro físico',
+  EVENT: 'Evento',
+  SERVICE: 'Serviço',
+  DIGITAL_DOWNLOAD: 'Download digital',
+  MEMBERSHIP: 'Subscrição',
+};
+
+const CATEGORY_PRODUCT_TYPE: Record<string, ProductType> = {
+  cursos: ProductType.COURSE,
+  ebooks: ProductType.EBOOK,
+  livros: ProductType.PHYSICAL_BOOK,
+  eventos: ProductType.EVENT,
+  templates: ProductType.DIGITAL_DOWNLOAD,
+  software: ProductType.DIGITAL_DOWNLOAD,
+  musica: ProductType.DIGITAL_DOWNLOAD,
+  mentoria: ProductType.SERVICE,
+  comunidades: ProductType.MEMBERSHIP,
+  vouchers: ProductType.DIGITAL_DOWNLOAD,
+};
+
 function asObject(value: unknown): Record<string, unknown> {
   if (value && typeof value === 'object' && !Array.isArray(value)) {
     return value as Record<string, unknown>;
@@ -472,6 +505,223 @@ export class CommerceService {
         publishedProductsCount: products.filter((p) => p.status === 'PUBLISHED').length,
         affiliateActive: !!affiliate?.isActive,
         affiliateCode: affiliate?.code ?? null,
+      },
+    };
+  }
+
+  async getMarketInsights() {
+    const [items, publishedProducts, categories, paidOrdersCount] = await Promise.all([
+      this.prisma.orderItem.findMany({
+        where: { order: { status: OrderStatus.PAID } },
+        select: {
+          productId: true,
+          quantity: true,
+          unitPriceMinor: true,
+          lineTotalMinor: true,
+          product: {
+            select: {
+              id: true,
+              slug: true,
+              title: true,
+              type: true,
+              status: true,
+              deletedAt: true,
+              priceMinor: true,
+              metadata: true,
+              category: { select: { slug: true, name: true } },
+              creator: { select: { displayName: true } },
+            },
+          },
+        },
+      }),
+      this.prisma.product.findMany({
+        where: { status: ProductStatus.PUBLISHED, deletedAt: null } as any,
+        select: {
+          id: true,
+          priceMinor: true,
+          category: { select: { slug: true } },
+        },
+      }),
+      this.prisma.category.findMany({
+        select: { slug: true, name: true },
+        orderBy: { name: 'asc' },
+      }),
+      this.prisma.order.count({ where: { status: OrderStatus.PAID } }),
+    ]);
+
+    const productAgg = new Map<
+      string,
+      {
+        productId: string;
+        slug: string;
+        title: string;
+        type: ProductType;
+        typeLabel: string;
+        image: string;
+        seller: string;
+        priceMinor: number;
+        unitsSold: number;
+        ordersCount: number;
+        revenueMinor: number;
+      }
+    >();
+    const sellerAgg = new Map<
+      string,
+      { seller: string; unitsSold: number; ordersCount: number; revenueMinor: number }
+    >();
+    const categoryDemand = new Map<
+      string,
+      { unitsSold: number; revenueMinor: number; priceWeighted: number }
+    >();
+    let unitsSold = 0;
+
+    for (const item of items) {
+      const product = item.product;
+      if (!product) {
+        continue;
+      }
+      const metadata = asObject(product.metadata);
+      const seller = stringField(metadata, 'seller', product.creator?.displayName || 'NGuvulo');
+      unitsSold += item.quantity;
+
+      const categoryKey = product.category?.slug;
+      if (categoryKey) {
+        const demand = categoryDemand.get(categoryKey) ?? {
+          unitsSold: 0,
+          revenueMinor: 0,
+          priceWeighted: 0,
+        };
+        demand.unitsSold += item.quantity;
+        demand.revenueMinor += item.lineTotalMinor;
+        demand.priceWeighted += item.unitPriceMinor * item.quantity;
+        categoryDemand.set(categoryKey, demand);
+      }
+
+      if (product.status !== ProductStatus.PUBLISHED || (product as any).deletedAt) {
+        continue;
+      }
+
+      const productEntry = productAgg.get(product.id) ?? {
+        productId: product.id,
+        slug: product.slug,
+        title: product.title,
+        type: product.type,
+        typeLabel: stringField(
+          metadata,
+          'typeLabel',
+          PRODUCT_TYPE_LABELS[product.type] ?? product.type,
+        ),
+        image: stringField(metadata, 'image', '/images/prod-design.jpg'),
+        seller,
+        priceMinor: product.priceMinor,
+        unitsSold: 0,
+        ordersCount: 0,
+        revenueMinor: 0,
+      };
+      productEntry.unitsSold += item.quantity;
+      productEntry.ordersCount += 1;
+      productEntry.revenueMinor += item.lineTotalMinor;
+      productAgg.set(product.id, productEntry);
+
+      const sellerKey = seller.trim().toLowerCase();
+      const sellerEntry = sellerAgg.get(sellerKey) ?? {
+        seller: seller.trim(),
+        unitsSold: 0,
+        ordersCount: 0,
+        revenueMinor: 0,
+      };
+      sellerEntry.unitsSold += item.quantity;
+      sellerEntry.ordersCount += 1;
+      sellerEntry.revenueMinor += item.lineTotalMinor;
+      sellerAgg.set(sellerKey, sellerEntry);
+    }
+
+    const topProducts = [...productAgg.values()]
+      .sort(
+        (a, b) =>
+          b.unitsSold - a.unitsSold ||
+          b.revenueMinor - a.revenueMinor ||
+          a.title.localeCompare(b.title),
+      )
+      .slice(0, 5)
+      .map((product, index) => ({ ...product, rank: index + 1 }));
+
+    const topSellers = [...sellerAgg.values()]
+      .sort(
+        (a, b) =>
+          b.unitsSold - a.unitsSold ||
+          b.ordersCount - a.ordersCount ||
+          b.revenueMinor - a.revenueMinor ||
+          a.seller.localeCompare(b.seller),
+      )
+      .slice(0, 5)
+      .map((seller, index) => ({ ...seller, rank: index + 1 }));
+
+    const publishedByCategory = new Map<string, number>();
+    const priceSumByCategory = new Map<string, { sum: number; count: number }>();
+    for (const product of publishedProducts) {
+      const slug = product.category?.slug;
+      if (!slug) continue;
+      publishedByCategory.set(slug, (publishedByCategory.get(slug) ?? 0) + 1);
+      const price = priceSumByCategory.get(slug) ?? { sum: 0, count: 0 };
+      price.sum += product.priceMinor;
+      price.count += 1;
+      priceSumByCategory.set(slug, price);
+    }
+
+    const suggestionCandidates = categories.map((category) => {
+      const demand = categoryDemand.get(category.slug);
+      const demandUnits = demand?.unitsSold ?? 0;
+      const supplyCount = publishedByCategory.get(category.slug) ?? 0;
+      const priceStats = priceSumByCategory.get(category.slug);
+      const averagePublishedPrice =
+        priceStats && priceStats.count > 0 ? priceStats.sum / priceStats.count : 0;
+      const suggestedPriceMinor =
+        demand && demand.unitsSold > 0
+          ? Math.round(demand.priceWeighted / demand.unitsSold)
+          : Math.round(averagePublishedPrice);
+      const type = CATEGORY_PRODUCT_TYPE[category.slug] ?? ProductType.DIGITAL_DOWNLOAD;
+      const score = demandUnits * 10 - supplyCount;
+      return {
+        categorySlug: category.slug,
+        categoryName: category.name,
+        type,
+        typeLabel: PRODUCT_TYPE_LABELS[type],
+        title: PRODUCT_TYPE_TITLES[type],
+        reason:
+          demandUnits > 0
+            ? `${demandUnits} ${demandUnits === 1 ? 'unidade vendida' : 'unidades vendidas'} e ${supplyCount} ${supplyCount === 1 ? 'produto publicado' : 'produtos publicados'} nesta categoria.`
+            : supplyCount === 0
+              ? 'Categoria ainda sem produtos publicados.'
+              : `Categoria com ${supplyCount} ${supplyCount === 1 ? 'produto publicado' : 'produtos publicados'} e espaço para novas propostas.`,
+        demandUnits,
+        supplyCount,
+        suggestedPriceMinor,
+        score,
+      };
+    });
+
+    const suggestions = suggestionCandidates
+      .sort(
+        (a, b) =>
+          b.score - a.score ||
+          b.demandUnits - a.demandUnits ||
+          a.supplyCount - b.supplyCount ||
+          a.categoryName.localeCompare(b.categoryName),
+      )
+      .slice(0, 4)
+      .map(({ score: _score, ...suggestion }) => suggestion);
+
+    return {
+      insights: {
+        topProducts,
+        topSellers,
+        suggestions,
+        stats: {
+          paidOrdersCount,
+          unitsSold,
+          activeSellers: sellerAgg.size,
+        },
       },
     };
   }

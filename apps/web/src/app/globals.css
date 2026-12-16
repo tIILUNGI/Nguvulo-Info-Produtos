@@ -6409,3 +6409,72 @@ footer[id] {
   .dashTopActions { margin-left: 0; gap: 6px; flex-wrap: nowrap; }
   .dashIconBtn { width: 42px; height: 42px; }
 }
+
+/* Dashboard market insights */
+.dashShowcase { margin-bottom: 18px; }
+.dashTopProducts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.dashTopProduct { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface-soft); text-decoration: none; color: inherit; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; min-width: 0; }
+.dashTopProduct:hover { transform: translateY(-2px); border-color: #d7d1c7; box-shadow: var(--shadow-sm); background: #fff; }
+.dashTopProduct.isFirst { border-color: rgba(249,115,22,.28); background: linear-gradient(180deg, #fff8f2 0%, #ffffff 100%); }
+.dashTopProductRank { position: absolute; top: 10px; left: 10px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 28px; padding: 0 8px; border-radius: 999px; background: rgba(15,23,42,.82); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .02em; }
+.dashTopProduct.isFirst .dashTopProductRank { background: var(--orange); }
+.dashTopProductMedia { position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; background: #ece7df; }
+.dashTopProductType { align-self: flex-start; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.dashTopProduct strong { font-size: 14px; line-height: 1.35; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dashTopProduct small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.dashTopProductSales { margin-top: auto; padding-top: 10px; font-size: 12px; color: var(--muted); }
+.dashTopProductSales strong { display: inline; font-size: 13px; color: var(--ink); }
+.dashInsightGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; align-items: start; }
+.dashInsightBadge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-soft); color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.dashInsightBadge svg { width: 15px; height: 15px; color: var(--orange-strong); }
+.dashSellerRank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.dashSellerRow { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+.dashSellerPos { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: 0 0 auto; background: #eef1f5; color: var(--ink); font-size: 12px; font-weight: 800; }
+.dashSellerPos.isTop { background: var(--orange-soft); color: var(--orange-strong); }
+.dashSellerInfo { flex: 1 1 auto; min-width: 0; }
+.dashSellerLine { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.dashSellerLine strong { font-size: 14px; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.dashSellerLine span { font-size: 12px; color: var(--muted); white-space: nowrap; flex: 0 0 auto; }
+.dashSellerBar { display: block; height: 8px; border-radius: 999px; background: #edf0f4; overflow: hidden; }
+.dashSellerBar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f97316 0%, #fb923c 100%); }
+.dashSuggestions { display: flex; flex-direction: column; gap: 12px; }
+.dashSuggestion { display: flex; align-items: flex-start; gap: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-soft); min-width: 0; }
+.dashSuggestionIcon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: 0 0 auto; background: var(--orange-soft); color: var(--orange-strong); }
+.dashSuggestionIcon svg { width: 18px; height: 18px; }
+.dashSuggestionBody { flex: 1 1 auto; min-width: 0; }
+.dashSuggestionTop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.dashSuggestionTop strong { font-size: 14px; color: var(--ink); }
+.dashSuggestionBody p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+.dashSuggestionBody small { display: block; margin-top: 6px; font-size: 12px; color: #7a6658; font-weight: 600; }
+.dashSuggestion .btn { flex: 0 0 auto; margin-left: auto; align-self: center; }
+
+.dash[data-theme="dark"] .dashTopProduct { background: #121c2f; border-color: #22304a; }
+.dash[data-theme="dark"] .dashTopProduct:hover { background: #18243a; border-color: #344a6a; }
+.dash[data-theme="dark"] .dashTopProduct.isFirst { background: linear-gradient(180deg, #1a1f2a 0%, #141d2f 100%); border-color: rgba(249,115,22,.35); }
+.dash[data-theme="dark"] .dashTopProductType,
+.dash[data-theme="dark"] .dashTopProduct small,
+.dash[data-theme="dark"] .dashTopProductSales,
+.dash[data-theme="dark"] .dashSellerLine span,
+.dash[data-theme="dark"] .dashSuggestionBody p { color: #aab6ca; }
+.dash[data-theme="dark"] .dashTopProduct strong,
+.dash[data-theme="dark"] .dashTopProductSales strong,
+.dash[data-theme="dark"] .dashSellerLine strong,
+.dash[data-theme="dark"] .dashSuggestionTop strong { color: #f3f6fb; }
+.dash[data-theme="dark"] .dashInsightBadge { background: #121c2f; border-color: #22304a; color: #aab6ca; }
+.dash[data-theme="dark"] .dashSellerPos { background: #1c2740; color: #e7edf7; }
+.dash[data-theme="dark"] .dashSellerPos.isTop { background: rgba(249,115,22,.16); color: #ffb27a; }
+.dash[data-theme="dark"] .dashSellerBar { background: #22304a; }
+.dash[data-theme="dark"] .dashSuggestion { background: #121c2f; border-color: #22304a; }
+.dash[data-theme="dark"] .dashSuggestionBody small { color: #ffbf8f; }
+
+@media (max-width: 1200px) { .dashTopProducts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .dashInsightGrid { grid-template-columns: 1fr; } }
+@media (max-width: 700px) {
+  .dashTopProducts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .dashTopProduct { padding: 10px; }
+  .dashSellerLine { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .dashSellerLine span { white-space: normal; }
+  .dashSuggestion { flex-wrap: wrap; }
+  .dashSuggestion .btn { margin-left: 0; }
+}
+@media (max-width: 420px) { .dashTopProducts { grid-template-columns: 1fr; } }

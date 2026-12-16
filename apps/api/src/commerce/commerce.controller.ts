@@ -121,6 +121,11 @@ export class SellerController {
     return this.commerce.getDashboardSummary(user.id);
   }
 
+  @Get('insights')
+  getInsights() {
+    return this.commerce.getMarketInsights();
+  }
+
   @Get('sales')
   listSales(@CurrentUser() user: AuthenticatedUser) {
     return this.commerce.listMySales(user.id);
